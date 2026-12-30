@@ -2,8 +2,6 @@
 	import { onMount } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { type Lang, useTranslations } from '../../i18n';
-	import SegmentedControl from '../writing/vendor/coss/segmented-control.svelte';
-	import SegmentedControlItem from '../writing/vendor/coss/segmented-control-item.svelte';
 	import { createDrift, type Form, forms } from './pixel-drift';
 
 	let { locale, autoplay = false }: { locale: Lang; autoplay?: boolean } = $props();
@@ -96,36 +94,84 @@
 	<canvas bind:this={canvas} width="480" height="480" aria-label={t(`lab.drift.${active}`)}
 	></canvas>
 	{#if !autoplay}
-		<SegmentedControl
+		<div
 			role="group"
 			aria-label={t('lab.drift.shapes')}
-			class="rounded-2xl bg-surface p-1"
+			class="shapes"
+			style:--index={forms.indexOf(active)}
 		>
 			{#each forms as form (form)}
-				<SegmentedControlItem
-					class="size-10 rounded-xl p-0 text-muted data-checked:text-fg sm:size-11"
+				<button
+					type="button"
 					aria-label={t(`lab.drift.${form}`)}
 					title={t(`lab.drift.${form}`)}
-					aria-pressed={active === form}
-					data-checked={active === form ? '' : undefined}
+					aria-pressed={form === active}
 					onclick={() => choose(form)}
 				>
 					<svg
 						aria-hidden="true"
+						width="20"
+						height="20"
 						viewBox="0 0 24 24"
-						class="size-5"
-						fill="none"
 						stroke="currentColor"
+						fill="none"
 						stroke-width="1.75"
 						stroke-linejoin="round"><path d={icons[form]} /></svg
 					>
-				</SegmentedControlItem>
+				</button>
 			{/each}
-		</SegmentedControl>
+		</div>
 	{/if}
 </div>
 
 <style>
+	.shapes {
+		--unit: clamp(36px, 11vw, 44px);
+		display: flex;
+		position: relative;
+		isolation: isolate;
+		background: var(--surface, #302e2e);
+		border-radius: 16px;
+		padding: 4px;
+	}
+	.shapes::before {
+		content: '';
+		position: absolute;
+		left: 4px;
+		top: 4px;
+		width: var(--unit);
+		height: var(--unit);
+		border-radius: 12px;
+		background: color-mix(in srgb, var(--fg) 10%, transparent);
+		transform: translateX(calc(100% * var(--index)));
+		transition: transform 245ms cubic-bezier(0.2, 0.8, 0.25, 1);
+		z-index: -1;
+	}
+	button {
+		display: grid;
+		place-items: center;
+		width: var(--unit);
+		height: var(--unit);
+		color: var(--muted);
+		border-radius: 12px;
+		transition: color 160ms;
+		touch-action: manipulation;
+	}
+	button:hover,
+	button[aria-pressed='true'] {
+		color: var(--fg);
+	}
+	button:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: -2px;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		button,
+		.shapes::before {
+			transition: none;
+		}
+	}
+
 	.drift {
 		display: grid;
 		justify-items: center;

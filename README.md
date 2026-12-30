@@ -15,6 +15,8 @@ Use `npm run build` for a production build. Open with `?lang=tr` for Turkish.
 
 [Main component](src/components/lab/PixelDrift.svelte)
 
-## Credits
+The shape picker uses six native buttons and a sliding selection marker.
 
-The shape selector uses a local adaptation of [coss](https://coss.com/ui) with its [MIT notice](src/components/writing/vendor/coss/LICENSE).
+## License
+
+Original code © 2026 Barbaros Hasan Gül · [MIT](LICENSE).
